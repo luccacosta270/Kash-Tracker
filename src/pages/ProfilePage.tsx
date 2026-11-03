@@ -4,6 +4,7 @@ import { archiveMonth, getCurrentMonthTransactions } from '@/lib/store';
 import { Archive, ChevronRight, ChevronDown, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
 import HomeInsightPreferences from '@/components/HomeInsightPreferences';
+import QuickExpenseShortcut from '@/components/QuickExpenseShortcut';
 
 interface ProfileProps {
   data: AppData;
@@ -117,6 +118,8 @@ export default function ProfilePage({ data, updateData, onViewMonth }: ProfilePr
           </div>
         </div>
       )}
+
+      <QuickExpenseShortcut categories={data.categories} />
 
       {/* Reset - Collapsed */}
       <div className="rounded-3xl bg-card p-4 shadow-card">

@@ -53,6 +53,7 @@ export function useCloudData(userId: string | undefined) {
           return;
         }
       }
+      lastCloudLoadAt = new Date().toISOString();
       const [profileRes, catsRes, txnsRes, goalRes, archivesRes, settingsRes] = await Promise.all([
         supabase.from('profiles').select('*').eq('user_id', userId).single(),
         supabase.from('categories').select('*').eq('user_id', userId).order('created_at'),
@@ -164,8 +165,18 @@ export function useCloudData(userId: string | undefined) {
       toast.success("Purr! Back online. Syncing your data... 🐱☁️");
       loadFromCloud();
     };
+    // Reload when returning to the app (picks up expenses added by iPhone Shortcut)
+    const handleVisible = () => {
+      if (document.visibilityState === 'visible' && navigator.onLine && hasLoadedRef.current) {
+        loadFromCloud();
+      }
+    };
     window.addEventListener('online', handleOnline);
-    return () => window.removeEventListener('online', handleOnline);
+    document.addEventListener('visibilitychange', handleVisible);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      document.removeEventListener('visibilitychange', handleVisible);
+    };
   }, [loadFromCloud]);
 
   // Auto-save to cloud with debounce
@@ -269,6 +280,9 @@ async function assertSafeCategorySync(userId: string, data: AppData) {
   }
 }
 
+// Timestamp of the most recent cloud load; rows created after it are unknown locally
+let lastCloudLoadAt = new Date(0).toISOString();
+
 async function saveToCloud(userId: string, data: AppData) {
   await assertSafeCategorySync(userId, data);
 
@@ -351,9 +365,11 @@ async function saveToCloud(userId: string, data: AppData) {
       .delete()
       .eq('user_id', userId)
       .not('local_id', 'in', formatPostgrestInList(data.transactions.map(t => t.id)))
+      .lt('created_at', lastCloudLoadAt)
       .throwOnError();
   } else {
-    await supabase.from('transactions').delete().eq('user_id', userId).throwOnError();
+    // Never delete rows created after our last load (e.g. added via iPhone Shortcut)
+    await supabase.from('transactions').delete().eq('user_id', userId).lt('created_at', lastCloudLoadAt).throwOnError();
   }
 
   // Upsert savings goal
