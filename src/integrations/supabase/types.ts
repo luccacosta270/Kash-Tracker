@@ -17,28 +17,29 @@ export type Database = {
       app_settings: {
         Row: {
           created_at: string
-          deleted_auto_logs: Json
+          deleted_auto_logs: NonNullable<Json>
           has_seen_welcome: boolean
           id: string
-          insight_preferences: Json
+          insight_preferences: NonNullable<Json>
           last_auto_logged: Json | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          deleted_auto_logs?: Json
+          deleted_auto_logs?: NonNullable<Json>
           has_seen_welcome?: boolean
           id?: string
-          insight_preferences?: Json
+          insight_preferences?: NonNullable<Json>
           last_auto_logged?: Json | null
           user_id: string
         }
         Update: {
           created_at?: string
-          deleted_auto_logs?: Json
+          deleted_auto_logs?: NonNullable<Json>
           has_seen_welcome?: boolean
           id?: string
-          insight_preferences?: Json
+          insight_preferences?: NonNullable<Json>
           last_auto_logged?: Json | null
           user_id?: string
         }
@@ -46,42 +47,43 @@ export type Database = {
       }
       archives: {
         Row: {
-          categories_snapshot: Json
+          categories_snapshot: NonNullable<Json>
           created_at: string
           id: string
           label: string
           month_key: string
-          savings_goal_snapshot: Json
+          savings_goal_snapshot: NonNullable<Json>
           total_expense: number
           total_income: number
           total_saved: number
-          transactions_snapshot: Json
+          transactions_snapshot: NonNullable<Json>
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          categories_snapshot?: Json
+          categories_snapshot?: NonNullable<Json>
           created_at?: string
           id?: string
           label: string
           month_key: string
-          savings_goal_snapshot?: Json
+          savings_goal_snapshot?: NonNullable<Json>
           total_expense?: number
           total_income?: number
           total_saved?: number
-          transactions_snapshot?: Json
+          transactions_snapshot?: NonNullable<Json>
           user_id: string
         }
         Update: {
-          categories_snapshot?: Json
+          categories_snapshot?: NonNullable<Json>
           created_at?: string
           id?: string
           label?: string
           month_key?: string
-          savings_goal_snapshot?: Json
+          savings_goal_snapshot?: NonNullable<Json>
           total_expense?: number
           total_income?: number
           total_saved?: number
-          transactions_snapshot?: Json
+          transactions_snapshot?: NonNullable<Json>
           user_id?: string
         }
         Relationships: []
@@ -97,6 +99,7 @@ export type Database = {
           planned: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -126,6 +129,7 @@ export type Database = {
           name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -147,6 +151,7 @@ export type Database = {
           monthly_target: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -157,6 +162,25 @@ export type Database = {
           created_at?: string
           id?: string
           monthly_target?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      shortcut_tokens: {
+        Row: {
+          created_at: string
+          token: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          token: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          token?: string
           user_id?: string
         }
         Relationships: []
@@ -173,6 +197,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           category_local_id?: string
