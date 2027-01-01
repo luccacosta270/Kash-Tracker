@@ -8,11 +8,60 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+  },
+  vite: {
+    plugins: [
+      // Offline support. The worker is registered only by src/lib/register-sw.ts,
+      // which refuses dev, iframes and Lovable preview hosts.
+      VitePWA({
+        strategies: "generateSW",
+        registerType: "autoUpdate",
+        injectRegister: null,
+        filename: "sw.js",
+        outDir: "dist/client",
+        manifest: false, // public/manifest.webmanifest stays the single manifest
+        devOptions: { enabled: false },
+        workbox: {
+          globPatterns: ["**/*.{js,css,png,svg,ico,woff2,webmanifest}"],
+          navigateFallback: null,
+          cleanupOutdatedCaches: true,
+          runtimeCaching: [
+            {
+              // Pages: always try the network first, fall back to the last copy.
+              urlPattern: ({ request, url }) =>
+                request.mode === "navigate" && !url.pathname.startsWith("/~oauth"),
+              handler: "NetworkFirst",
+              options: { networkTimeoutSeconds: 4 },
+            },
+            {
+              // Same-origin hashed build files never change under the same name.
+              urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith("/assets/"),
+              handler: "CacheFirst",
+              options: {
+                cacheName: "app-assets",
+                expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 60 },
+              },
+            },
+            {
+              urlPattern: ({ url }) =>
+                url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com",
+              handler: "StaleWhileRevalidate",
+              options: {
+                cacheName: "app-fonts",
+                expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+          ],
+        },
+      }),
+    ],
   },
 });

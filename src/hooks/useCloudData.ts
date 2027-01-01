@@ -5,6 +5,9 @@ import { prefillFixedTransactions } from '@/lib/store';
 import { toast } from 'sonner';
 
 const STORAGE_KEY = 'mytracker-data';
+// When the on-device copy was last read from the cloud; saved so changes made with no
+// connection can be sent later without touching rows added elsewhere since then.
+const LOADED_AT_KEY = 'mytracker-loaded-at';
 
 const defaultData: AppData = {
   categories: [],
@@ -44,6 +47,7 @@ export function useCloudData(userId: string | undefined) {
         if (cached) {
           const parsed = JSON.parse(cached) as AppData;
           const filled = prefillFixedTransactions({ ...defaultData, ...parsed, viewingMonth: null });
+          lastCloudLoadAt = localStorage.getItem(LOADED_AT_KEY) ?? new Date(0).toISOString();
           setData(filled);
           lastSavedJson.current = JSON.stringify(filled);
           hasLoadedRef.current = true;
@@ -53,7 +57,7 @@ export function useCloudData(userId: string | undefined) {
           return;
         }
       }
-      lastCloudLoadAt = new Date().toISOString();
+      const loadStartedAt = new Date().toISOString();
       const [profileRes, catsRes, txnsRes, goalRes, archivesRes, settingsRes] = await Promise.all([
         supabase.from('profiles').select('*').eq('user_id', userId).single(),
         supabase.from('categories').select('*').eq('user_id', userId).order('created_at'),
@@ -127,6 +131,7 @@ export function useCloudData(userId: string | undefined) {
                 viewingMonth: null,
                 lastAutoLogged: localData.lastAutoLogged || null,
               };
+              lastCloudLoadAt = loadStartedAt;
               await saveToCloud(userId, migrated);
               const filled = prefillFixedTransactions(migrated);
               setData(filled);
@@ -142,10 +147,13 @@ export function useCloudData(userId: string | undefined) {
       }
 
       const filled = prefillFixedTransactions(cloudData);
+      lastCloudLoadAt = loadStartedAt;
       setData(filled);
       lastSavedJson.current = JSON.stringify(filled);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(filled));
+      localStorage.setItem(LOADED_AT_KEY, loadStartedAt);
       hasLoadedRef.current = true;
+      setSyncStatus('synced');
     } catch (err) {
       console.error('Cloud load error:', err);
       setSyncStatus('error');
@@ -159,16 +167,38 @@ export function useCloudData(userId: string | undefined) {
     loadFromCloud();
   }, [loadFromCloud]);
 
+  // Send changes that never reached the cloud (made with no connection) before
+  // reloading, so the reload cannot replace them with the older cloud copy.
+  const syncThenLoad = useCallback(async () => {
+    if (!userId) return;
+    if (hasLoadedRef.current && JSON.stringify(dataRef.current) !== lastSavedJson.current) {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      setSyncStatus('syncing');
+      try {
+        const current = dataRef.current;
+        await saveToCloud(userId, current);
+        lastSavedJson.current = JSON.stringify(current);
+      } catch (err) {
+        console.error('Cloud save error:', err);
+        setSyncStatus('error');
+        const msg = err instanceof Error ? err.message : String(err);
+        toast.error(`Hiss! Couldn't sync to the cloud: ${msg}`);
+        return;
+      }
+    }
+    await loadFromCloud();
+  }, [userId, loadFromCloud]);
+
   // Re-sync when coming back online
   useEffect(() => {
     const handleOnline = () => {
       toast.success("Purr! Back online. Syncing your data... 🐱☁️");
-      loadFromCloud();
+      syncThenLoad();
     };
     // Reload when returning to the app (picks up expenses added by iPhone Shortcut)
     const handleVisible = () => {
       if (document.visibilityState === 'visible' && navigator.onLine && hasLoadedRef.current) {
-        loadFromCloud();
+        syncThenLoad();
       }
     };
     window.addEventListener('online', handleOnline);
@@ -177,7 +207,7 @@ export function useCloudData(userId: string | undefined) {
       window.removeEventListener('online', handleOnline);
       document.removeEventListener('visibilitychange', handleVisible);
     };
-  }, [loadFromCloud]);
+  }, [syncThenLoad]);
 
   // Auto-save to cloud with debounce
   const updateData = useCallback((updater: (prev: AppData) => AppData) => {

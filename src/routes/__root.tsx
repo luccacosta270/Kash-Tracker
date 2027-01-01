@@ -13,6 +13,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/useAuth";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
+import { registerServiceWorker } from "@/lib/register-sw";
 import NotFound from "@/pages/NotFound";
 import appCss from "../styles.css?url";
 
@@ -78,6 +79,11 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  useEffect(() => {
+    void registerServiceWorker();
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
