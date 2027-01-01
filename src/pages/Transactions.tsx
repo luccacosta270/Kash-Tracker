@@ -53,7 +53,7 @@ export default function Transactions({ data, updateData }: TransactionsProps) {
   };
 
   const dateToLocal = (iso: string) => {
-    const [y, m, d] = iso.split('-').map(Number);
+    const [y = 0, m = 1, d = 1] = iso.split('-').map(Number);
     return new Date(y, m - 1, d, 12, 0, 0);
   };
 
@@ -157,7 +157,7 @@ export default function Transactions({ data, updateData }: TransactionsProps) {
 
       {/* Add/Edit Transaction Modal */}
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/30 backdrop-blur-sm" onClick={resetForm}>
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/30 backdrop-blur-xs" onClick={resetForm}>
           <div className="w-full max-w-lg rounded-t-3xl bg-card p-6 pb-[100px] space-y-4 max-h-[85vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
             <h3 className="text-lg font-bold text-card-foreground">{editingId ? 'Edit Transaction' : 'Add Transaction'}</h3>
 
@@ -202,7 +202,7 @@ export default function Transactions({ data, updateData }: TransactionsProps) {
             </Popover>
 
             {type === 'expense' && (
-              <select value={categoryId} onChange={e => setCategoryId(e.target.value)} className="w-full rounded-xl bg-muted px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring">
+              <select value={categoryId} onChange={e => setCategoryId(e.target.value)} className="w-full rounded-xl bg-muted px-3 py-2.5 text-sm outline-hidden focus:ring-2 focus:ring-ring">
                 {data.categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             )}
@@ -211,7 +211,7 @@ export default function Transactions({ data, updateData }: TransactionsProps) {
               placeholder="Description"
               value={description}
               onChange={e => setDescription(e.target.value)}
-              className="w-full rounded-xl bg-muted px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring"
+              className="w-full rounded-xl bg-muted px-3 py-2.5 text-sm outline-hidden focus:ring-2 focus:ring-ring"
             />
 
             <input
@@ -220,7 +220,7 @@ export default function Transactions({ data, updateData }: TransactionsProps) {
               placeholder="Amount"
               value={amount}
               onChange={e => setAmount(e.target.value)}
-              className="w-full rounded-xl bg-muted px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring"
+              className="w-full rounded-xl bg-muted px-3 py-2.5 text-sm outline-hidden focus:ring-2 focus:ring-ring"
             />
 
             <button onClick={addTransaction} className="w-full rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground touch-target">

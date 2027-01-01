@@ -52,7 +52,7 @@ export default function AuthPage() {
             value={email}
             onChange={e => setEmail(e.target.value)}
             required
-            className="w-full rounded-xl bg-muted px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+            className="w-full rounded-xl bg-muted px-4 py-3 text-sm outline-hidden focus:ring-2 focus:ring-ring"
           />
           <input
             type="password"
@@ -61,7 +61,7 @@ export default function AuthPage() {
             onChange={e => setPassword(e.target.value)}
             required
             minLength={6}
-            className="w-full rounded-xl bg-muted px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+            className="w-full rounded-xl bg-muted px-4 py-3 text-sm outline-hidden focus:ring-2 focus:ring-ring"
           />
           <button
             type="submit"

@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react';
+import { kashGreeting } from '@/lib/kashGreeting.functions';
 import { MonthArchive } from '@/lib/types';
-import { supabase } from '@/integrations/supabase/client';
 import kashHappy from '@/assets/kash-happy.png';
 import kashCool from '@/assets/kash-cool.png';
 import kashAlert from '@/assets/kash-alert.png';
 
 interface MonthlyInsightProps {
   archive: MonthArchive;
-  userName?: string;
+  userName?: string | undefined;
 }
 
 export default function MonthlyInsight({ archive, userName }: MonthlyInsightProps) {
@@ -34,8 +34,8 @@ export default function MonthlyInsight({ archive, userName }: MonthlyInsightProp
     let cancelled = false;
     const fetchInsight = async () => {
       try {
-        const { data, error } = await supabase.functions.invoke('kash-greeting', {
-          body: {
+        const data = await kashGreeting({
+          data: {
             type: 'monthly-insight',
             userName: userName || '',
             totalIncome: archive.totalIncome,

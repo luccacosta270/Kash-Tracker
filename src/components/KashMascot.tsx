@@ -1,16 +1,16 @@
 import { useState, useEffect } from 'react';
+import { kashGreeting } from '@/lib/kashGreeting.functions';
 import { KashState, InsightPreferences, InsightCategory, DEFAULT_INSIGHT_PREFS } from '@/lib/types';
-import { supabase } from '@/integrations/supabase/client';
 import kashHappy from '@/assets/kash-happy.png';
 import kashCool from '@/assets/kash-cool.png';
 import kashAlert from '@/assets/kash-alert.png';
 
 interface KashProps {
   state: KashState;
-  overBudgetCategory?: string;
-  userName?: string;
-  autoLoggedCount?: number;
-  autoLoggedNames?: string[];
+  overBudgetCategory?: string | undefined;
+  userName?: string | undefined;
+  autoLoggedCount?: number | undefined;
+  autoLoggedNames?: string[] | undefined;
   totalIncome?: number;
   totalExpense?: number;
   netBalance?: number;
@@ -50,12 +50,12 @@ interface InsightCache {
 
 function pickCategoryForToday(categories: InsightCategory[]): InsightCategory {
   if (categories.length === 0) return 'smart';
-  if (categories.length === 1) return categories[0];
+  if (categories.length === 1) return categories[0] ?? 'smart';
   // Rotate one per day based on day-of-year
   const start = new Date(new Date().getFullYear(), 0, 0);
   const diff = Date.now() - start.getTime();
   const dayOfYear = Math.floor(diff / 86400000);
-  return categories[dayOfYear % categories.length];
+  return categories[dayOfYear % categories.length] ?? 'smart';
 }
 
 function shouldRefresh(cache: InsightCache | null, refresh: 'daily' | 'open' | 'weekly', prefsHash: string): boolean {
@@ -97,8 +97,8 @@ export default function KashMascot({ state, overBudgetCategory, userName, autoLo
     const fetchGreeting = async () => {
       setLoadingAi(true);
       try {
-        const { data } = await supabase.functions.invoke('kash-greeting', {
-          body: {
+        const data = await kashGreeting({
+          data: {
             type: 'greeting',
             userName: userName || '',
             totalIncome: totalIncome || 0,

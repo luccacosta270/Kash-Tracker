@@ -1,6 +1,6 @@
 import { useState } from 'react';
+import { kashGreeting } from '@/lib/kashGreeting.functions';
 import { InsightPreferences, InsightCategory, InsightRefresh, InsightLength, DEFAULT_INSIGHT_PREFS } from '@/lib/types';
-import { supabase } from '@/integrations/supabase/client';
 import { Sparkles, PiggyBank, Bot, BarChart3, Cat, Eye, RefreshCw, ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -54,8 +54,8 @@ export default function HomeInsightPreferences({ preferences, userName, totalInc
     setPreviewLoading(true);
     try {
       const category = prefs.categories[0] || 'smart';
-      const { data, error } = await supabase.functions.invoke('kash-greeting', {
-        body: {
+      const data = await kashGreeting({
+        data: {
           type: 'greeting',
           userName,
           totalIncome,
@@ -66,7 +66,6 @@ export default function HomeInsightPreferences({ preferences, userName, totalInc
           humor: prefs.humor,
         },
       });
-      if (error) throw error;
       if (data?.message) {
         setPreviewMessage(data.message);
       } else {
@@ -81,9 +80,17 @@ export default function HomeInsightPreferences({ preferences, userName, totalInc
 
   return (
     <div className="rounded-3xl bg-card p-5 shadow-card space-y-4">
-      <button
+      <div
+        role="button"
+        tabIndex={0}
         onClick={() => setOpen(o => !o)}
-        className="w-full flex items-start justify-between gap-3 text-left"
+        onKeyDown={e => {
+          if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            setOpen(o => !o);
+          }
+        }}
+        className="w-full flex items-start justify-between gap-3 text-left cursor-pointer"
         aria-expanded={open}
       >
         <div className="flex-1 min-w-0">
@@ -96,7 +103,7 @@ export default function HomeInsightPreferences({ preferences, userName, totalInc
           </span>
           <ChevronDown className={`h-5 w-5 text-muted-foreground transition-transform ${open ? 'rotate-180' : ''}`} />
         </div>
-      </button>
+      </div>
 
       {open && prefs.enabled && (
         <>

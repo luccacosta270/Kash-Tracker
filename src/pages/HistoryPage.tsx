@@ -24,7 +24,7 @@ export default function HistoryPage({ data, updateData, page }: HistoryPageProps
   return null;
 }
 
-function HistoryDashboard({ archive, userName }: { archive: AppData['archives'][0]; userName?: string }) {
+function HistoryDashboard({ archive, userName }: { archive: AppData['archives'][0]; userName?: string | undefined }) {
   return (
     <div className="space-y-4 px-4 pt-4 pb-24">
       <div className="rounded-3xl bg-income/10 p-3 text-center">
@@ -117,7 +117,7 @@ function HistoryTransactions({ archive, data, updateData }: { archive: AppData['
       </button>
 
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/30 backdrop-blur-sm" onClick={resetForm}>
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/30 backdrop-blur-xs" onClick={resetForm}>
           <div className="w-full max-w-lg rounded-t-3xl bg-card p-6 pb-[100px] space-y-4 max-h-[85vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
             <h3 className="text-lg font-bold text-card-foreground">{editingId ? 'Edit Transaction' : 'Add Transaction'}</h3>
             <div className="flex gap-2">
@@ -127,14 +127,14 @@ function HistoryTransactions({ archive, data, updateData }: { archive: AppData['
                 </button>
               ))}
             </div>
-            <input type="date" value={date} onChange={e => setDate(e.target.value)} className="w-full rounded-xl bg-muted px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring" />
+            <input type="date" value={date} onChange={e => setDate(e.target.value)} className="w-full rounded-xl bg-muted px-3 py-2.5 text-sm outline-hidden focus:ring-2 focus:ring-ring" />
             {type === 'expense' && (
-              <select value={categoryId} onChange={e => setCategoryId(e.target.value)} className="w-full rounded-xl bg-muted px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring">
+              <select value={categoryId} onChange={e => setCategoryId(e.target.value)} className="w-full rounded-xl bg-muted px-3 py-2.5 text-sm outline-hidden focus:ring-2 focus:ring-ring">
                 {archive.categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             )}
-            <input placeholder="Description" value={description} onChange={e => setDescription(e.target.value)} className="w-full rounded-xl bg-muted px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring" />
-            <input type="number" inputMode="decimal" placeholder="Amount" value={amount} onChange={e => setAmount(e.target.value)} className="w-full rounded-xl bg-muted px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring" />
+            <input placeholder="Description" value={description} onChange={e => setDescription(e.target.value)} className="w-full rounded-xl bg-muted px-3 py-2.5 text-sm outline-hidden focus:ring-2 focus:ring-ring" />
+            <input type="number" inputMode="decimal" placeholder="Amount" value={amount} onChange={e => setAmount(e.target.value)} className="w-full rounded-xl bg-muted px-3 py-2.5 text-sm outline-hidden focus:ring-2 focus:ring-ring" />
             <button onClick={addTransaction} className="w-full rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground touch-target">
               {editingId ? 'Save Changes' : 'Add Transaction'}
             </button>

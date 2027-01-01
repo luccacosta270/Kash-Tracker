@@ -1,0 +1,4 @@
+{"functions": [
+  {"name": "kash-greeting", "classification": "internal-only", "signal": "called from 3 src/ files via supabase.functions.invoke; no external callers", "outcome": "migrated"},
+  {"name": "quick-expense", "classification": "webhook receiver", "signal": "called by the user's iPhone Shortcut at its fixed URL with a shared token; src/ only displays the URL", "outcome": "left"}
+]}

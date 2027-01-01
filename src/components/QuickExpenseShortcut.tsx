@@ -33,7 +33,10 @@ export default function QuickExpenseShortcut({ categories }: { categories: Categ
     const { error } = await supabase.from('shortcut_tokens' as any)
       .upsert({ user_id: user.id, token: t }, { onConflict: 'user_id' });
     setBusy(false);
-    if (error) return toast.error("Couldn't create key");
+    if (error) {
+      toast.error("Couldn't create key");
+      return;
+    }
     setToken(t);
     toast.success('Shortcut key ready 🐱');
   };

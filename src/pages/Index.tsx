@@ -18,7 +18,7 @@ const Index = () => {
 
   // Dark mode
   const [isDark, setIsDark] = useState(() => {
-    return localStorage.getItem('kash-theme') === 'dark';
+    return typeof window !== 'undefined' && localStorage.getItem('kash-theme') === 'dark';
   });
 
   useEffect(() => {

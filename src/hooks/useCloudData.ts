@@ -25,7 +25,7 @@ export function useCloudData(userId: string | undefined) {
   const [data, setData] = useState<AppData>(defaultData);
   const [loading, setLoading] = useState(true);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('synced');
-  const saveTimer = useRef<ReturnType<typeof setTimeout>>();
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const lastSavedJson = useRef('');
   const dataRef = useRef<AppData>(defaultData);
   const hasLoadedRef = useRef(false);

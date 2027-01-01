@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import kashHappy from '@/assets/kash-happy.png';
 
 export default function UpdatePasswordPage() {
@@ -41,7 +41,7 @@ export default function UpdatePasswordPage() {
             onChange={e => setPassword(e.target.value)}
             required
             minLength={6}
-            className="w-full rounded-xl bg-muted px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+            className="w-full rounded-xl bg-muted px-4 py-3 text-sm outline-hidden focus:ring-2 focus:ring-ring"
           />
           <button
             type="submit"

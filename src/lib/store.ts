@@ -28,7 +28,7 @@ function formatMonthKey(date: Date): string {
 }
 
 function shiftMonthKey(monthKey: string, offset: number): string {
-  const [year, month] = monthKey.split('-').map(Number);
+  const [year = 0, month = 1] = monthKey.split('-').map(Number);
   const date = new Date(year, month - 1 + offset, 1);
   return formatMonthKey(date);
 }

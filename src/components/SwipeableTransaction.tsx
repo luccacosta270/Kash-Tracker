@@ -15,13 +15,13 @@ export default function SwipeableTransaction({ transaction: t, categoryName, onD
   const dragging = useRef(false);
 
   const handleTouchStart = (e: React.TouchEvent) => {
-    startX.current = e.touches[0].clientX;
+    startX.current = e.touches[0]?.clientX ?? 0;
     dragging.current = true;
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
     if (!dragging.current) return;
-    const diff = e.touches[0].clientX - startX.current;
+    const diff = (e.touches[0]?.clientX ?? startX.current) - startX.current;
     // Clamp between -80 and 80
     setOffsetX(Math.max(-80, Math.min(80, diff)));
   };

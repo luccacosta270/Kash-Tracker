@@ -3,7 +3,7 @@ import kashCool from '@/assets/kash-cool.png';
 import { SyncStatus } from '@/hooks/useCloudData';
 
 interface HeaderProps {
-  userName?: string;
+  userName?: string | undefined;
   isDark: boolean;
   onToggleTheme: () => void;
   syncStatus?: SyncStatus;

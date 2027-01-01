@@ -76,9 +76,9 @@ export default function SettingsPage({ data, updateData }: SettingsProps) {
       <div className="rounded-3xl bg-card p-5 shadow-card space-y-3">
         <h3 className="text-sm font-semibold text-card-foreground">Add Category</h3>
         <input placeholder="Category name" value={newName} onChange={e => setNewName(e.target.value)}
-          className="w-full rounded-xl bg-muted px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring" />
+          className="w-full rounded-xl bg-muted px-3 py-2.5 text-sm outline-hidden focus:ring-2 focus:ring-ring" />
         <input type="number" inputMode="decimal" placeholder="Planned budget" value={newPlanned} onChange={e => setNewPlanned(e.target.value)}
-          className="w-full rounded-xl bg-muted px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring" />
+          className="w-full rounded-xl bg-muted px-3 py-2.5 text-sm outline-hidden focus:ring-2 focus:ring-ring" />
         <label className="flex items-center gap-2 text-sm text-card-foreground">
           <input type="checkbox" checked={newFixed} onChange={e => setNewFixed(e.target.checked)} className="rounded" />
           Fixed/Recurring
@@ -99,9 +99,9 @@ export default function SettingsPage({ data, updateData }: SettingsProps) {
             {editId === cat.id ? (
               <div className="space-y-2">
                 <input value={editName} onChange={e => setEditName(e.target.value)}
-                  className="w-full rounded-xl bg-muted px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" />
+                  className="w-full rounded-xl bg-muted px-3 py-2 text-sm outline-hidden focus:ring-2 focus:ring-ring" />
                 <input type="number" inputMode="decimal" value={editPlanned} onChange={e => setEditPlanned(e.target.value)}
-                  className="w-full rounded-xl bg-muted px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" />
+                  className="w-full rounded-xl bg-muted px-3 py-2 text-sm outline-hidden focus:ring-2 focus:ring-ring" />
                 <label className="flex items-center gap-2 text-sm text-card-foreground">
                   <input type="checkbox" checked={editFixed} onChange={e => setEditFixed(e.target.checked)} className="rounded" />
                   Fixed

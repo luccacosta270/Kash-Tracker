@@ -57,7 +57,7 @@ export default function ProfilePage({ data, updateData, onViewMonth }: ProfilePr
           placeholder="Your name"
           value={nameInput}
           onChange={e => setNameInput(e.target.value)}
-          className="w-full rounded-xl bg-muted px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring"
+          className="w-full rounded-xl bg-muted px-3 py-2.5 text-sm outline-hidden focus:ring-2 focus:ring-ring"
         />
         <button onClick={saveName} className="w-full rounded-xl bg-primary py-2.5 text-sm font-medium text-primary-foreground touch-target">
           Save Name

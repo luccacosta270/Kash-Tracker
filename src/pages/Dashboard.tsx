@@ -125,7 +125,7 @@ export default function Dashboard({ data, updateData }: DashboardProps) {
               value={goalInput}
               onChange={e => setGoalInput(e.target.value)}
               placeholder="Monthly target..."
-              className="flex-1 rounded-xl bg-muted px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
+              className="flex-1 rounded-xl bg-muted px-3 py-2 text-sm outline-hidden focus:ring-2 focus:ring-ring"
             />
             <button onClick={saveGoal} className="rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground touch-target">
               Save
